@@ -1,0 +1,25 @@
+---
+import '../styles/globals.css'
+interface Props { title: string }
+const { title } = Astro.props
+---
+<!doctype html>
+<html lang="id">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>{title} · Frontlab</title>
+  </head>
+  <body class:list={['bg-paper text-zinc-950 antialiased']}>
+    <div class:list={['mx-auto max-w-6xl', 'px-5 sm:px-10']}>
+      <header class:list={[
+        'flex items-center justify-between',
+        'border-b border-black/15 py-5',
+      ]}>
+        <a href={import.meta.env.BASE_URL} class:list={['text-xl font-bold tracking-tight']}>Rak Buku</a>
+        <a href={import.meta.env.BASE_URL + '#koleksi'} class:list={['text-sm font-medium hover:underline']}>Koleksi</a>
+      </header>
+      <main><slot /></main>
+    </div>
+  </body>
+</html>

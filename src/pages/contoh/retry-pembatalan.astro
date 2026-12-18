@@ -1,0 +1,55 @@
+<!doctype html>
+<html lang="id">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Percobaan ulang</title>
+  </head>
+  <body class:list={["bg-zinc-50 text-zinc-950"]}>
+    <main class:list={[
+      "mx-auto max-w-5xl",
+      "px-5 py-8 sm:p-10",
+    ]}>
+      <h1 class:list={["text-2xl font-bold"]}>Uji koneksi</h1>
+      <div class:list={["mt-5 flex gap-3"]}>
+        <button id="start" class:list={["rounded-lg bg-violet-700 px-4 py-2 text-white"]}>
+          Mulai
+        </button>
+        <button id="cancel" class:list={["rounded-lg border px-4 py-2"]}>
+          Batalkan
+        </button>
+      </div>
+      <p role="status" class:list={["mt-5"]}></p>
+    </main>
+  </body>
+</html>
+<style is:global>
+  @import "tailwindcss";
+</style>
+<script>
+  let active: AbortController | undefined
+  const out = document.querySelector("p")!
+  document.querySelector<HTMLButtonElement>("#cancel")!.onclick = () => active?.abort()
+  document.querySelector<HTMLButtonElement>("#start")!.onclick = async () => {
+    active?.abort()
+    const current = active = new AbortController()
+    try {
+      for (let i = 0; i < 3; i++) {
+        out.textContent = "Percobaan " + (i + 1) + " dari 3…"
+        await new Promise(resolve => setTimeout(resolve, 700 * 2 ** i))
+        current.signal.throwIfAborted()
+        // Simulasikan dua kegagalan sebelum berhasil.
+        const res = i < 2 ? new Response(null, { status: 503 }) : Response.json(["Buku"])
+        if (res.ok) {
+          const items = await res.json()
+          if (active === current) out.textContent = items.join(", ")
+          return
+        }
+        if (res.status !== 503) break
+      }
+      out.textContent = "Gagal memuat."
+    } catch {
+      if (active === current) out.textContent = "Permintaan dibatalkan."
+    }
+  }
+</script>

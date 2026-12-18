@@ -1,0 +1,47 @@
+---
+export function getStaticPaths() {
+  const products = [
+    { slug: "buku", price: "Rp45.000" },
+    { slug: "pena", price: "Rp9.000" },
+  ]
+  return products.map(product => ({
+    params: { slug: product.slug },
+    props: { price: product.price },
+  }))
+}
+const { price } = Astro.props
+---
+<!doctype html>
+<html lang="id">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>{Astro.params.slug}</title>
+  </head>
+  <body class:list={["bg-zinc-50 text-zinc-950"]}>
+    <main class:list={[
+      "mx-auto max-w-5xl",
+      "px-5 py-8 sm:p-10",
+    ]}>
+      <h1 class:list={["text-3xl font-bold capitalize"]}>{Astro.params.slug}</h1>
+      <p class:list={["mt-3 text-zinc-600"]}>Rute aktif · {Astro.url.pathname}</p>
+      <p class:list={["mt-4 font-semibold"]}>Harga {price}</p>
+      <nav class:list={["mt-6 flex gap-3"]}>
+        {["buku", "pena"].map(name => (
+          <a href={Astro.url.pathname.replace(/(buku|pena)\/?$/, name + "/")}
+            aria-current={name === Astro.params.slug ? "page" : undefined}
+            class:list={[
+              "rounded-lg px-4 py-2 capitalize",
+              name === Astro.params.slug
+                ? "bg-violet-700 text-white"
+                : "border border-zinc-300 bg-white",
+            ]}>{name}</a>
+        ))}
+      </nav>
+    </main>
+  </body>
+</html>
+<style is:global>
+  @import "tailwindcss";
+</style>
+

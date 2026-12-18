@@ -1,0 +1,16 @@
+---
+import BookCard from '../components/BookCard.astro'
+import type { Book } from '../data/books'
+interface Props { items: Book[] }
+const { items } = Astro.props
+---
+<section id="koleksi" class:list={['pb-16']}>
+  <div class:list={['mb-5 flex items-center justify-between']}>
+    <h2 class:list={['text-2xl font-semibold tracking-tight']}>Koleksi</h2>
+    <span class:list={['text-sm text-zinc-600']}>{items.length} judul</span>
+  </div>
+  <ul class:list={['grid gap-5', 'sm:grid-cols-2 lg:grid-cols-3']}>
+    {items.map(book => <li><BookCard book={book} /></li>)}
+  </ul>
+  {items.length === 0 && <p>Belum ada buku.</p>}
+</section>

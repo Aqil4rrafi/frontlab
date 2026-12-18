@@ -1,0 +1,35 @@
+<!doctype html>
+<html lang="id">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Pencarian</title>
+  </head>
+  <body class:list={["bg-zinc-50 text-zinc-950"]}>
+    <main class:list={[
+      "mx-auto max-w-5xl",
+      "px-5 py-8 sm:p-10",
+    ]}>
+      <h1 class:list={["text-2xl font-bold"]}>Cari buku</h1>
+      <form class:list={["mt-5 flex flex-wrap gap-2"]}>
+        <input name="q" aria-label="Judul" placeholder="Coba Astro"
+          class:list={["min-w-0 flex-1 rounded-lg border bg-white px-3"]} />
+        <button class:list={["rounded-lg bg-violet-700 px-4 py-2 text-white"]}>
+          Cari
+        </button>
+      </form>
+      <p role="status" class:list={["mt-5"]}></p>
+    </main>
+  </body>
+</html>
+<style is:global>
+  @import "tailwindcss";
+</style>
+<script>
+  const q = new URLSearchParams(location.search).get("q")?.trim().slice(0, 80) ?? ""
+  document.querySelector("input")!.value = q
+  const hits = ["HTML", "CSS", "Astro"].filter(title =>
+    title.toLowerCase().includes(q.toLowerCase())
+  )
+  document.querySelector("p")!.textContent = hits.join(" · ") || "Tidak ditemukan"
+</script>

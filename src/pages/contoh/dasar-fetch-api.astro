@@ -1,0 +1,49 @@
+<!doctype html>
+<html lang="id">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Katalog buku</title>
+  </head>
+  <body class:list={["bg-zinc-50 text-zinc-950"]}>
+    <main class:list={[
+      "mx-auto max-w-5xl",
+      "px-5 py-8 sm:p-10",
+    ]}>
+      <h1 class:list={["text-2xl font-bold"]}>Katalog buku</h1>
+      <div class:list={["mt-5 flex flex-wrap gap-3"]}>
+        <button class:list={[
+          "rounded-lg bg-violet-700 px-5 py-2 text-white",
+          "disabled:opacity-60",
+        ]}>Muat katalog</button>
+      </div>
+      <p role="status" class:list={["mt-5 text-zinc-700"]}></p>
+    </main>
+  </body>
+</html>
+<style is:global>
+  @import "tailwindcss";
+</style>
+<script>
+  const button = document.querySelector("button")!
+  const out = document.querySelector("p")!
+  button.onclick = async () => {
+    button.disabled = true
+    out.textContent = "Memuat…"
+    try {
+      // URL data lokal bisa diganti dengan endpoint JSON milikmu.
+      const url = "data:application/json," + encodeURIComponent('["HTML","CSS","Astro"]')
+      const res = await fetch(url)
+      if (!res.ok) throw new Error()
+      const data = await res.json()
+      if (!Array.isArray(data) || !data.every(x => typeof x === "string")) {
+        throw new Error()
+      }
+      out.textContent = data.join(" · ") || "Belum ada buku."
+    } catch {
+      out.textContent = "Gagal memuat. Coba lagi."
+    } finally {
+      button.disabled = false
+    }
+  }
+</script>

@@ -1,0 +1,111 @@
+---
+import {readFileSync} from 'node:fs'
+import {groups,lessons} from '../data'
+import {Code} from 'astro:components'
+import '@fontsource-variable/geist'
+import '@fontsource-variable/geist-mono'
+import '@tabler/icons-webfont/dist/tabler-icons-outline.css'
+import '../globals.css'
+export function getStaticPaths(){
+ return lessons.map(item=>({params:{slug:item.index?item.slug:undefined},props:{item}}))
+}
+const {item}=Astro.props
+const {title,index,sections,group,slug}=item
+const toc=[...sections.map(s=>s.h),'Kode lengkap','Latihan']
+const dynamic = ['routing-di-astro','getstaticpaths'].includes(slug)
+const path = dynamic ? 'produk/[slug].astro' : 'index.astro'
+const preview = import.meta.env.BASE_URL+'contoh/'+slug+'/'+(dynamic?'buku/':'')
+const source = readFileSync('src/pages/contoh/'+slug+(dynamic?'/[slug]':'')+'.astro','utf8').trim()
+const note = ({
+ 'ssr-query-params':'Versi satu file ini membaca query di browser. Untuk menjalankan SSR sungguhan, ikuti contoh dengan adapter di atas.',
+ 'defaultlayout':'Halaman ini menyatukan struktur layout dan konten. Setelah berhasil, pindahkan kerangka dokumen ke DefaultLayout.astro dan ganti bagian koleksi dengan slot.',
+ 'komponen-reusable':'Pola kartu diulang dengan map agar cukup satu file. Setelah mencoba, ekstrak bagian article menjadi komponen terpisah.',
+ 'gambar-webp':'Contoh memakai WebP kecil yang tertanam di file. Ganti nilai cover dengan path foto milikmu.',
+ 'dasar-fetch-api':'Contoh ini memanggil fetch dengan URL data lokal. Kamu bisa menggantinya dengan endpoint JSON yang mengembalikan array string.',
+})[slug] || (group==='Fetch API'?'Respons API disimulasikan secara lokal agar bisa diuji tanpa backend.':'')
+const search=lessons.flatMap(l=>l.sections.map((s,i)=>({title:l.title,sub:s.h,href:l.url+'#bagian-'+i,words:[l.group,l.desc,s.body,s.file,...s.examples.map(x=>x.why+' '+x.code)].join(' ')})))
+const ref=index===1?'https://tailwindcss.com/docs/installation/framework-guides/astro':'https://docs.astro.build/en/'+(index<10?'basics/layouts/':index<13?'guides/routing/':'guides/data-fetching/')
+---
+<!doctype html>
+<html lang="id">
+<head>
+<meta charset="utf-8"/><meta name="viewport" content="width=device-width,initial-scale=1"/>
+<title>{title} — Frontlab</title><meta name="description" content={item.desc}/>
+<script is:inline>try{document.documentElement.dataset.theme=localStorage.theme||'light'}catch{}</script>
+</head>
+<body data-page={slug} data-total={lessons.length}>
+<aside>
+<a href={import.meta.env.BASE_URL} class="brand"><i class="ti ti-stack-2"></i>Frontlab <small>Astro</small></a>
+<button id="search"><i class="ti ti-search"></i>Cari materi... <kbd>⌘ K</kbd></button>
+<nav aria-label="Materi">
+{groups.map(g=><details open>
+<summary><i class={'ti ti-'+g.icon}></i>{g.name}<i class="ti ti-chevron-down"></i></summary>
+{g.items.map(l=><a href={l.url} data-id={l.slug} aria-current={index===l.index?'page':undefined}><span>{String(l.index+1).padStart(2,'0')}</span>{l.title}<i class="ti ti-check" hidden></i></a>)}
+</details>)}
+<a href={import.meta.env.DEV?'http://127.0.0.1:4322/':import.meta.env.BASE_URL+'demo/'} target="_blank" rel="noopener"><i class="ti ti-code"></i>Demo toko buku</a>
+</nav>
+<footer><div>Progres belajar <span id="count"></span></div><progress max={lessons.length} value="0" aria-label="Progres belajar"></progress></footer>
+</aside>
+<button id="shade" aria-label="Tutup navigasi"></button>
+<header>
+<button class="mobile" id="menu" aria-label="Buka navigasi"><i class="ti ti-menu-2"></i></button>
+<i class="ti ti-book-2"></i><span>Dokumentasi</span><i class="ti ti-chevron-right"></i>{group}<i class="ti ti-chevron-right"></i><strong>{title}</strong>
+<button class="mobile" id="find" aria-label="Cari materi"><i class="ti ti-search"></i></button>
+<button id="theme" aria-label="Ganti tema"><i class="ti ti-moon"></i></button>
+</header>
+<div class="wrap">
+<main>
+<h1>{title}</h1>
+<p class="intro">{item.desc}</p>
+<a class="jump" href={'#bagian-'+sections.length}><i class="ti ti-code"></i>Kode lengkap &amp; pratinjau</a>
+{index===0 && <div class="art" aria-label="Contoh tipografi, palet ungu, dan jarak 24 piksel" role="img">
+<div class="drawing">
+<div class="guide"></div>
+<div class="tile letters"><b>Aa</b><span>Geist</span></div>
+<div class="tile colors">{['#eee9ff','#d7caff','#b198ff','#9265fc','#7238ef','#5320ba'].map(c=><b style={'background:'+c}></b>)}</div>
+<div class="tile measure"><em></em><span>24px</span><em></em></div>
+</div>
+</div>}
+{slug==='loading-empty-state' && <div class="demo"><b>Simulasi respons API</b><div><select aria-label="Pilih respons"><option>Berhasil</option><option>Kosong</option><option>Error 503</option><option>Timeout</option></select><button id="simulate">Muat katalog</button></div><p role="status">Pilih kondisi lalu muat katalog.</p></div>}
+{slug==='flexbox-vs-grid' && <div class="demo"><button id="toggleGrid">Coba Grid</button><div id="blocks">{['Buku','Pena','Kertas','Tas','Penggaris'].map(n=><b>{n}</b>)}</div></div>}
+{sections.map((s,i)=><section id={'bagian-'+i}>
+<h2><a href={'#bagian-'+i}>{s.h}</a></h2>
+<p>{s.body}</p>
+<div class="sample">
+<div class="bar"><span><i class="ti ti-file-code"></i>{s.file}</span>
+<button aria-pressed="true"><i class="ti ti-check"></i>Benar</button>
+<button aria-pressed="false"><i class="ti ti-x"></i>Salah</button>
+<button class="copy" aria-label="Salin kode" title="Salin kode"><i class="ti ti-copy"></i></button></div>
+{s.examples.map((e,j)=><div class="example" hidden={!!j}>
+<Code lang={s.file.split('.').pop()} code={e.code} themes={{light:'github-light',dark:'github-dark'}}/>
+<p>{e.why}</p>
+</div>)}
+</div>
+</section>)}
+<section id={'bagian-'+sections.length}>
+<h2>Kode lengkap</h2>
+<p>Di proyek Astro dengan Tailwind v4, tempel seluruh kode ke <code>src/pages/{path}</code>. Jalankan <code>npm run dev</code> lalu buka <code>{dynamic?'/produk/buku/':'/'}</code>. {note}</p>
+<details class="setup"><summary>Belum memasang Tailwind?</summary>
+<p>Jalankan <code>npx astro add tailwind</code> dari folder proyek. Contoh ini sudah memuat Tailwind lewat style global di bagian bawah file.</p></details>
+<div class="sample full">
+<div class="bar"><span>Pratinjau</span><a href={preview} target="_blank" rel="noopener">Buka halaman <i class="ti ti-external-link"></i></a></div>
+<iframe src={preview} loading="lazy" title={'Pratinjau '+title}></iframe>
+<div class="bar"><span>{path}</span><button class="copy"><i class="ti ti-copy"></i>Salin satu halaman</button></div>
+<div class="example"><Code lang="astro" code={source} themes={{light:'github-light',dark:'github-dark'}}/></div>
+</div>
+</section>
+<section id={'bagian-'+(sections.length+1)}><h2>Latihan</h2><p>{item.task}</p>
+<button id="done"><i class="ti ti-check"></i><span>Tandai selesai</span></button>
+</section>
+<div class="pager">{[lessons[index-1],lessons[index+1]].map((l,i)=>l?<a href={l.url}><small>{i?'Berikutnya':'Sebelumnya'}</small>{l.title}</a>:<span/>)}</div>
+</main>
+<div class="toc"><strong><i class="ti ti-list"></i>Di halaman ini</strong>
+{toc.map((name,i)=><a class:list={{current:i===0}} href={'#bagian-'+i}>{name}</a>)}
+<hr/><a class="ref" href={ref} target="_blank" rel="noopener"><i class="ti ti-book"></i>Dokumentasi {index===1?'Tailwind':'Astro'} <i class="ti ti-external-link"></i></a>
+</div>
+</div>
+<dialog aria-label="Cari materi"><label><i class="ti ti-search"></i><input placeholder="Cari materi atau potongan kode..." type="search" aria-label="Cari materi"/><button id="close">Esc</button></label><div id="results"></div></dialog>
+<script type="application/json" id="index" set:html={JSON.stringify(search).replaceAll('<','\\u003c')}></script>
+<script src="../client.js"></script>
+</body>
+</html>

@@ -1,0 +1,40 @@
+<!doctype html>
+<html lang="id">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Design System</title>
+  </head>
+  <body class:list={["bg-zinc-50 text-zinc-950"]}>
+    <main class:list={[
+      "mx-auto max-w-5xl",
+      "px-5 py-8 sm:p-10",
+    ]}>
+      <article class:list={[
+        "rounded-card bg-white p-6 shadow-sm",
+        "grid gap-4 font-body",
+      ]}>
+        <p class:list={["text-sm font-semibold text-brand"]}>KOLEKSI BARU</p>
+        <h1 class:list={["text-3xl font-bold tracking-tight"]}>Belajar Astro</h1>
+        <p class:list={["text-zinc-600"]}>Buku digital · 124 halaman</p>
+        <details>
+          <summary class:list={[
+            "w-fit cursor-pointer rounded-card",
+            "bg-brand px-4 py-2 text-white",
+          ]}>Lihat harga</summary>
+          <p class:list={["mt-4 font-semibold text-brand"]}>Rp79.000</p>
+        </details>
+      </article>
+    </main>
+  </body>
+</html>
+<style is:global>
+  @import "tailwindcss";
+  @theme {
+    --color-brand: #6d28d9;
+    --radius-card: 1rem;
+    --font-body: system-ui, sans-serif;
+    --spacing: .25rem;
+  }
+</style>
+

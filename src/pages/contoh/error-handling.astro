@@ -1,0 +1,56 @@
+<!doctype html>
+<html lang="id">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Pesan aman</title>
+  </head>
+  <body class:list={["bg-zinc-50 text-zinc-950"]}>
+    <main class:list={[
+      "mx-auto max-w-5xl",
+      "px-5 py-8 sm:p-10",
+    ]}>
+      <h1 class:list={["text-2xl font-bold"]}>Pesan aman</h1>
+      <div class:list={["mt-5 flex flex-wrap gap-3"]}>
+        <select aria-label="Simulasi" class:list={["rounded-lg border px-3"]}>
+          <option>401</option>
+          <option>404</option>
+          <option>429</option>
+          <option>503</option>
+        </select>
+        <button class:list={[
+          "rounded-lg bg-violet-700 px-5 py-2 text-white",
+          "disabled:opacity-60",
+        ]}>Uji respons</button>
+      </div>
+      <p role="status" class:list={["mt-5 text-zinc-700"]}></p>
+    </main>
+  </body>
+</html>
+<style is:global>
+  @import "tailwindcss";
+</style>
+<script>
+  const button = document.querySelector("button")!
+  const out = document.querySelector("p")!
+  button.onclick = async () => {
+    button.disabled = true
+    out.textContent = "Memuat…"
+    try {
+      const status = Number(document.querySelector("select")!.value)
+      const res = new Response("Detail internal server", { status })
+      const messages: Record<number, string> = {
+        401: "Masuk untuk melanjutkan.",
+        404: "Buku tidak ditemukan.",
+        429: "Tunggu sebentar sebelum mencoba lagi.",
+      }
+      if (!res.ok) {
+        out.textContent = messages[res.status] ?? "Layanan belum tersedia."
+      }
+    } catch {
+      out.textContent = "Gagal memuat. Coba lagi."
+    } finally {
+      button.disabled = false
+    }
+  }
+</script>

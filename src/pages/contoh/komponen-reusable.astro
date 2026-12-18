@@ -1,0 +1,42 @@
+---
+const plans = [
+  { title: "Dasar", content: "HTML dan CSS", primary: false },
+  { title: "Lengkap", content: "HTML, CSS, dan Astro", primary: true },
+]
+---
+<!doctype html>
+<html lang="id">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Paket belajar</title>
+  </head>
+  <body class:list={["bg-zinc-50 text-zinc-950"]}>
+    <main class:list={[
+      "mx-auto max-w-5xl",
+      "px-5 py-8 sm:p-10",
+    ]}>
+      <h1 class:list={["text-2xl font-bold"]}>Paket belajar</h1>
+      <div class:list={["mt-4 grid gap-4 sm:grid-cols-2"]}>
+        {plans.map(plan => (
+          <article class:list={["rounded-xl bg-white p-5 shadow-sm"]}>
+            <h2 class:list={["text-lg font-bold"]}>{plan.title}</h2>
+            <details class:list={["mt-4"]}>
+              <summary class:list={[
+                "cursor-pointer rounded-lg px-4 py-2",
+                plan.primary
+                  ? "bg-violet-700 text-white"
+                  : "bg-zinc-100 text-zinc-900",
+              ]}>Isi paket</summary>
+              <p class:list={["mt-3"]}>{plan.content}</p>
+            </details>
+          </article>
+        ))}
+      </div>
+    </main>
+  </body>
+</html>
+<style is:global>
+  @import "tailwindcss";
+</style>
+

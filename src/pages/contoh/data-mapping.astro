@@ -1,0 +1,70 @@
+---
+
+const books = [
+  { title: "Dasar HTML", price: 45000, ready: true },
+  { title: "Layout CSS", price: 59000, ready: false },
+  { title: "Belajar Astro", price: 79000, ready: true },
+]
+const rupiah = new Intl.NumberFormat("id-ID", {
+  style: "currency", currency: "IDR", maximumFractionDigits: 0,
+})
+---
+<!doctype html>
+<html lang="id">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Rak buku</title>
+  </head>
+  <body class:list={["bg-zinc-50 text-zinc-950", "antialiased"]}>
+    <main class:list={[
+      "mx-auto max-w-5xl",
+      "px-5 py-8 sm:p-10",
+    ]}>
+      <header class:list={[
+        "flex flex-wrap items-center justify-between",
+        "gap-3 border-b border-zinc-200 pb-5",
+      ]}>
+        <h1 class:list={["text-3xl font-bold tracking-tight"]}>
+          Rak buku
+        </h1>
+        <span class:list={["text-sm text-zinc-600"]}>
+          {books.length} judul
+        </span>
+      </header>
+
+      <ul class:list={[
+        "mt-6 grid gap-4",
+        "grid-cols-1 sm:grid-cols-2 lg:grid-cols-3",
+      ]}>
+        {books.map((book) => (
+          <li class:list={[
+            "flex flex-col gap-3",
+            "rounded-2xl border border-zinc-200 bg-white p-5",
+            "motion-safe:transition-shadow hover:shadow-md",
+          ]}>
+            <span class:list={[
+              "self-start rounded-full px-3 py-1",
+              "text-xs font-medium",
+              book.ready
+                ? "bg-violet-100 text-violet-800"
+                : "bg-zinc-100 text-zinc-600",
+            ]}>
+              {book.ready ? "Tersedia" : "Habis"}
+            </span>
+            <h2 class:list={["text-xl font-semibold tracking-tight"]}>
+              {book.title}
+            </h2>
+            <p class:list={["mt-auto text-sm text-zinc-600"]}>
+              {rupiah.format(book.price)}
+            </p>
+          </li>
+        ))}
+      </ul>
+      {books.length === 0 && <p>Belum ada buku.</p>}
+    </main>
+  </body>
+</html>
+<style is:global>
+  @import "tailwindcss";
+</style>

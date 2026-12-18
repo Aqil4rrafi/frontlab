@@ -1,0 +1,11 @@
+---
+import DefaultLayout from '../layouts/DefaultLayout.astro'
+import Hero from '../sections/Hero.astro'
+import Katalog from '../sections/Katalog.astro'
+import { books } from '../data/books'
+---
+
+<DefaultLayout title="Rak Buku">
+  <Hero />
+  <Katalog items={books} />
+</DefaultLayout>

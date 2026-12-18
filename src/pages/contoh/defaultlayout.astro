@@ -1,0 +1,32 @@
+---
+const title = "Koleksi buku"
+const year = new Date().getFullYear()
+---
+<!doctype html>
+<html lang="id">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>{title} · Toko</title>
+  </head>
+  <body class:list={["bg-zinc-50 text-zinc-950"]}>
+    <main class:list={[
+      "mx-auto max-w-5xl",
+      "px-5 py-8 sm:p-10",
+    ]}>
+      <header class:list={["flex items-center justify-between border-b pb-4"]}>
+        <strong>Toko</strong>
+        <nav><a href="#koleksi" class:list={["underline"]}>Koleksi</a></nav>
+      </header>
+      <section id="koleksi" class:list={["py-8"]}>
+        <h1 class:list={["text-3xl font-bold"]}>{title}</h1>
+        <p class:list={["mt-2 text-zinc-600"]}>Buku pilihan bulan ini.</p>
+      </section>
+      <footer class:list={["border-t pt-4 text-sm"]}>© {year} Toko</footer>
+    </main>
+  </body>
+</html>
+<style is:global>
+  @import "tailwindcss";
+</style>
+

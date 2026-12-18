@@ -1,0 +1,36 @@
+<!doctype html>
+<html lang="id">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Buku pilihan</title>
+  </head>
+  <body class:list={["bg-zinc-50 text-zinc-950"]}>
+    <main class:list={[
+      "mx-auto max-w-5xl",
+      "px-5 py-8 sm:p-10",
+    ]}>
+      <section class:list={["@container"]}>
+        <article class:list={[
+          "grid gap-4 rounded-2xl bg-white p-6 shadow-sm",
+          "@md:grid-cols-[1fr_auto] @md:items-center",
+        ]}>
+          <div class:list={["min-w-0 wrap-anywhere"]}>
+            <h1 class:list={[
+              "text-[clamp(1.5rem,1rem+3vw,3rem)]",
+              "font-bold leading-tight",
+            ]}>Belajar Astro</h1>
+            <p class:list={["mt-3 max-w-prose text-zinc-600"]}>
+              Panduan membuat halaman yang fleksibel.
+            </p>
+          </div>
+          <span class:list={["font-semibold text-violet-700"]}>Rp79.000</span>
+        </article>
+      </section>
+    </main>
+  </body>
+</html>
+<style is:global>
+  @import "tailwindcss";
+</style>
+

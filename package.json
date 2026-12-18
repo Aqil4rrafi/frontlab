@@ -1,0 +1,25 @@
+{
+  "name": "frontlab",
+  "version": "1.0.0",
+  "description": "",
+  "main": "index.js",
+  "scripts": {
+    "build": "astro build",
+    "dev": "astro dev",
+    "preview": "astro preview",
+    "demo": "astro dev --root demo --port 4322",
+    "build:demo": "astro build --root demo"
+  },
+  "keywords": [],
+  "author": "",
+  "license": "ISC",
+  "dependencies": {
+    "@fontsource-variable/geist": "^5.3.1",
+    "@fontsource-variable/geist-mono": "^5.3.1",
+    "@tabler/icons-webfont": "^3.60.0",
+    "@tailwindcss/vite": "^4.3.5",
+    "astro": "^6.4.8",
+    "tailwindcss": "^4.3.5"
+  },
+  "type": "module"
+}

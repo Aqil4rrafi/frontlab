@@ -1,0 +1,289 @@
+#Dynamic Routing|route
+@Routing di Astro|Pahami bagaimana struktur file menjadi URL dan kapan banyak halaman bisa berbagi satu template.|Buat /produk/ dan /produk/buku/. Buka keduanya langsung dari address bar, lalu refresh masing-masing.
+:File menjadi URL|index.astro
+Astro membuat rute dari src/pages. File index.astro di suatu folder menjadi halaman utama folder itu. Misalnya src/pages/produk/index.astro menghasilkan /produk/. Komponen di src/components tidak membuat URL.
+Tautan ini membocorkan struktur sumber dan mengarah ke rute yang tidak tersedia.
+<a href="/src/pages/produk/index.astro">Produk</a>
+~
+Gunakan URL halaman. Awalan garis miring mengacu ke akar domain. Jika situs dihosting pada subfolder gunakan BASE_URL sesuai konfigurasi.
+<a href="/produk/">Produk</a>
+<a href={`${import.meta.env.BASE_URL.replace(/\/$/, '')}/produk/`}>Produk</a>
+:Parameter dinamis|[slug].astro
+Buat src/pages/produk/[slug].astro. Nama di dalam kurung siku menjadi kunci di Astro.params. Pada mode statis, Astro perlu daftar nilai slug ketika build.
+Nama parameter berbeda membuat id bernilai undefined. Tanpa getStaticPaths, halaman dinamis statis juga gagal dibangun.
+---
+const { id } = Astro.params
+---
+<h1>{id}</h1>
+~
+Satu entri menghasilkan satu URL. Kunjungi /produk/buku/ lalu /produk/pena/. Parameter segmen normal harus berupa string.
+---
+export function getStaticPaths() {
+  return ['buku', 'pena'].map(slug => ({ params: { slug } }))
+}
+const { slug } = Astro.params
+---
+<h1>Produk {slug}</h1>
+@getStaticPaths|Bangun halaman detail dari data katalog dengan params untuk URL dan props untuk isi halaman.|Jalankan npm run build lalu npm run preview. Tambahkan satu produk dan bandingkan hasil sebelum serta sesudah build ulang.
+:Daftar path saat build|[slug].astro
+Gunakan products.ts dari materi Data & Mapping. getStaticPaths berjalan dalam lingkup terpisah. Gunakan impor atau deklarasikan data di dalam fungsi. Pastikan setiap slug unik.
+Produk mentah tidak punya bentuk { params } yang diminta router.
+---
+import { products } from '../../data/products'
+export function getStaticPaths() { return products }
+---
+~
+Letakkan identitas URL di params dan objek lengkap di props. Data baru terlihat di hasil statis setelah build ulang.
+---
+import { products } from '../../data/products'
+export function getStaticPaths() {
+  return products.map(product => ({
+    params: { slug: product.slug },
+    props: { product }
+  }))
+}
+const { product } = Astro.props
+---
+<h1>{product.name}</h1>
+<p>Rp{product.price.toLocaleString('id-ID')}</p>
+:Slug bertingkat dan 404|[...path].astro
+Untuk /panduan/css/grid/ buat src/pages/panduan/[...path].astro. Rest parameter menerima beberapa segmen sekaligus. Gunakan undefined untuk rute dasar rest parameter.
+Satu segmen [slug] tidak dapat mewakili jalur bertingkat ini.
+---
+export function getStaticPaths() {
+  return [{ params: { slug: 'css/grid' } }]
+}
+---
+~
+Sediakan src/pages/404.astro untuk URL yang tidak dihasilkan. Pastikan host statis menyajikan 404.html dengan status 404 untuk path yang hilang.
+---
+export function getStaticPaths() {
+  return [undefined, 'css/grid'].map(path => ({ params: { path } }))
+}
+---
+<h1>{Astro.params.path ?? 'Panduan'}</h1>
+@SSR & Query Params|Render halaman sesuai permintaan ketika hasilnya bergantung pada parameter pencarian atau data terbaru.|Coba /produk/buku/, /produk/tidak-ada/ dan /produk/?q=pena. Periksa status HTTP di Network.
+:Render saat request|[slug].astro
+Untuk hosting Node jalankan npx astro add node dan pilih mode standalone. Gunakan adapter sesuai platform. Dalam proyek statis dengan adapter, export const prerender = false mengaktifkan render saat request untuk halaman ini. Ganti versi getStaticPaths pada rute yang sama.
+find bisa mengembalikan undefined. Mengakses name akan memicu error server saat slug tidak dikenal.
+---
+export const prerender = false
+import { products } from '../../data/products'
+const item = products.find(p => p.slug === Astro.params.slug)
+---
+<h1>{item.name}</h1>
+~
+Bedakan produk tidak ditemukan dari kegagalan sistem. Kirim status 404 sambil tetap menampilkan tautan untuk kembali.
+---
+export const prerender = false
+import { products } from '../../data/products'
+const item = products.find(p => p.slug === Astro.params.slug)
+if (!item) Astro.response.status = 404
+---
+<h1>{item?.name ?? 'Produk tidak ditemukan'}</h1>
+<a href="/produk/">Semua produk</a>
+:Filter lewat query|index.astro
+Path memilih sumber daya. Query seperti ?q=pena mengatur cara daftar ditampilkan. Saat build statis, frontmatter tidak tahu query pengunjung. Gunakan SSR atau baca location.search di script browser.
+Query tidak muncul di Astro.params karena bukan segmen path.
+---
+const q = Astro.params.q
+---
+~
+Batasi panjang masukan, normalkan untuk pencarian, dan tampilkan sebagai teks. Letakkan di src/pages/produk/index.astro.
+---
+export const prerender = false
+import { products } from '../../data/products'
+const q = (Astro.url.searchParams.get('q') ?? '').trim().slice(0, 80)
+const hits = products.filter(p => p.name.toLowerCase().includes(q.toLowerCase()))
+---
+<form><label>Cari <input name="q" value={q} /></label><button>Cari</button></form>
+{hits.length ? hits.map(p => <p>{p.name}</p>) : <p>Produk tidak ditemukan.</p>}
+#Fetch API|cloud-download
+@Dasar Fetch API|Tentukan kapan mengambil data di frontmatter Astro dan kapan browser perlu melakukan permintaan sendiri.|Buat public/produk.json berisi [{"name":"Buku"}]. Bandingkan Network sebelum dan sesudah tombol ditekan.
+:Server atau browser?|index.astro
+Frontmatter berjalan ketika build statis atau setiap request SSR. HTML yang tiba sudah berisi hasil. Gunakan ini untuk konten utama. Untuk latihan server, pasang API_URL di .env dengan URL absolut endpoint JSON array yang bisa dijangkau saat build.
+window hanya ada di browser. URL relatif juga tidak mempunyai origin otomatis di fetch Node.
+---
+const res = await fetch(window.location.origin + '/produk.json')
+---
+~
+Periksa status sebelum parsing. Dalam contoh ini katalog wajib ada, jadi build dihentikan bila data salah. Simpan token privat di server dan jangan kirim via props ke komponen klien.
+---
+const res = await fetch(import.meta.env.API_URL, {
+  signal: AbortSignal.timeout(8000)
+})
+if (!res.ok) throw new Error('Katalog gagal dimuat')
+const rows = await res.json()
+if (!Array.isArray(rows) || !rows.every(p => typeof p?.name === 'string')) {
+  throw new Error('Format katalog tidak sesuai')
+}
+---
+{rows.map(p => <p>{p.name}</p>)}
+:Fetch setelah interaksi|index.astro
+Script browser cocok untuk pembaruan tanpa navigasi. Gunakan endpoint satu origin seperti /produk.json. Pada domain lain, server tujuan perlu mengizinkan origin lewat CORS.
+fetch menghasilkan Promise. Properti name tidak ada pada Promise maupun objek Response.
+<script>
+  const data = fetch('/produk.json')
+  console.log(data.name)
+</script>
+~
+Tunggu respons dan body secara terpisah. Disable tombol selama proses. Bagian berikutnya menangani lebih banyak jenis hasil.
+<button id="load">Hitung produk</button>
+<p role="status" id="result"></p>
+<script>
+  const btn = document.querySelector<HTMLButtonElement>('#load')!
+  const out = document.querySelector('#result')!
+  btn.onclick = async () => {
+    btn.disabled = true
+    out.textContent = 'Memuat…'
+    try {
+      const res = await fetch('/produk.json')
+      if (!res.ok) throw new Error()
+      const rows = await res.json()
+      if (!Array.isArray(rows)) throw new Error()
+      out.textContent = rows.length + ' produk'
+    } catch {
+      out.textContent = 'Gagal memuat. Coba lagi.'
+    } finally { btn.disabled = false }
+  }
+</script>
+@Loading & Empty State|Beritahu pengguna apa yang sedang berlangsung dan bedakan data kosong dari permintaan yang gagal.|Coba simulasi di atas. Ulangi dengan throttling Slow 3G di DevTools pada proyek lokal, lalu ganti produk.json menjadi [].
+:Selama menunggu|index.astro
+Tentukan lima keadaan sejak awal. Idle menunggu aksi, loading menandai proses, success membawa hasil, empty berarti sukses tanpa entri, dan error menawarkan pemulihan. Pada fetch frontmatter statis, loading terjadi saat build sehingga spinner browser tidak diperlukan.
+Label tanpa status dinamis membuat pengguna menekan tombol berulang kali.
+<button>Muat</button><div></div>
+~
+Sediakan ruang hasil agar layout tidak melompat. role status mengumumkan pembaruan. Hubungkan markup ini dengan script pada bagian berikut.
+<button id="refresh">Muat katalog</button>
+<p id="feedback" role="status"></p>
+<ul id="items" aria-busy="false"></ul>
+<style>
+  #items { min-height: 6rem; }
+  #items[aria-busy="true"] { opacity: .55; }
+</style>
+:Kosong atau gagal?|catalog.js
+Simpan data lama saat refresh dan beri tahu bila pembaruan gagal. Saat hasil valid tetapi kosong, hapus isi lama. Gunakan public/catalog.js dengan tag <script is:inline src="/catalog.js"></script> setelah markup.
+Array kosong tetap truthy. Pemeriksaan ini membuat tampilan kosong tanpa penjelasan.
+if (rows) render(rows)
+~
+finally selalu memulihkan tombol. replaceChildren mengganti daftar sekaligus setelah seluruh respons dinyatakan valid.
+const btn = document.querySelector('#refresh')
+const list = document.querySelector('#items')
+const statusEl = document.querySelector('#feedback')
+btn.onclick = async () => {
+  btn.disabled = true
+  list.setAttribute('aria-busy', 'true')
+  statusEl.textContent = 'Memuat katalog…'
+  try {
+    const res = await fetch('/produk.json', { signal: AbortSignal.timeout(8000) })
+    if (!res.ok) throw new Error()
+    const rows = await res.json()
+    if (!Array.isArray(rows) || !rows.every(p => typeof p?.name === 'string')) {
+      throw new Error()
+    }
+    list.replaceChildren(...rows.map(p => {
+      const li = document.createElement('li')
+      li.textContent = p.name
+      return li
+    }))
+    statusEl.textContent = rows.length ? 'Katalog diperbarui.' : 'Belum ada produk.'
+    btn.textContent = 'Perbarui'
+  } catch {
+    statusEl.textContent = 'Gagal memperbarui. Data sebelumnya tetap ditampilkan jika ada.'
+    btn.textContent = 'Coba lagi'
+  } finally {
+    list.setAttribute('aria-busy', 'false')
+    btn.disabled = false
+  }
+}
+@Error Handling|Ubah status HTTP menjadi pesan yang bisa ditindaklanjuti tanpa membocorkan stack trace, token, atau isi mentah respons.|Uji fungsi dengan status 401, 404, 429, dan 503. Pastikan HTML dari respons tidak diproses sebagai markup.
+:Sanitasi pesan error|errors.js
+fetch tetap menyelesaikan Promise untuk HTTP 404 atau 500. Periksa response.ok. Bedakan kegagalan jaringan, timeout, dan respons HTTP. Pilih pesan lokal berdasarkan kode yang dikenal.
+Body error bisa berisi detail internal atau markup berbahaya. Menghapus beberapa karakter tidak cukup untuk menjadikannya aman.
+if (!res.ok) box.innerHTML = await res.text()
+~
+Gunakan daftar pesan yang diizinkan. Untuk log server simpan status serta ID korelasi internal bila ada. Hindari header autentikasi, body, dan URL dengan query sensitif.
+function message(status) {
+  switch (status) {
+    case 401: return 'Masuk untuk melanjutkan.'
+    case 403: return 'Kamu tidak punya akses.'
+    case 404: return 'Produk tidak ditemukan.'
+    case 429: return 'Terlalu banyak permintaan. Tunggu sebentar.'
+    default: return 'Layanan belum tersedia. Coba lagi nanti.'
+  }
+}
+async function check(box) {
+  try {
+    const res = await fetch('/produk.json', { signal: AbortSignal.timeout(8000) })
+    box.textContent = res.ok ? 'Terhubung' : message(res.status)
+  } catch (e) {
+    box.textContent = e.name === 'TimeoutError'
+      ? 'Waktu tunggu habis. Coba lagi.'
+      : 'Gagal terhubung. Periksa koneksi.'
+  }
+}
+:Validasi isi respons|validate.js
+Respons sukses bisa berupa halaman HTML, JSON rusak, atau objek yang berbeda dari kontrak. Validasi sebelum render. Tampilkan teks dengan interpolasi Astro atau textContent. Hindari set:html untuk konten tak tepercaya.
+Menganggap semua respons berbentuk array bisa memicu TypeError. innerHTML juga menafsirkan input sebagai HTML.
+box.innerHTML = (await res.json())[0].name
+~
+Tangani parsing dan bentuk data sebagai dua langkah. Validasi URL secara terpisah jika akan dipakai sebagai href. Untuk contoh ini cukup izinkan nama teks.
+async function show(res, box) {
+  if (!res.ok) { box.textContent = message(res.status); return }
+  try {
+    const data = await res.json()
+    if (!Array.isArray(data) || !data.every(item =>
+      typeof item?.name === 'string' && item.name.trim().length > 0
+    )) throw new Error()
+    box.textContent = data.map(item => item.name).join(', ') || 'Belum ada produk.'
+  } catch {
+    box.textContent = 'Format data tidak sesuai. Coba lagi nanti.'
+  }
+}
+@Retry & Pembatalan|Batasi percobaan ulang dan cegah respons pencarian lama menimpa hasil terbaru.|Di Network, perlambat koneksi lalu ketik dua kata dengan cepat. Hanya hasil kata terakhir yang boleh tampil.
+:Retry terbatas|retry.js
+Ulangi GET untuk gangguan sementara seperti 503. Batasi jumlah percobaan dan beri jeda. Untuk 429 hormati Retry-After jika tersedia. Hindari mengulang POST pembayaran tanpa dukungan idempotensi.
+Rekursi ini bisa berjalan tanpa batas, termasuk saat pengguna tidak punya izin.
+async function load() {
+  const res = await fetch('/produk.json')
+  return res.ok ? res.json() : load()
+}
+~
+Contoh ini hanya mengulang 502, 503 atau 504 tanpa Retry-After. Jika ada instruksi waktu dari server, kembalikan kontrol ke UI untuk menjadwalkannya.
+async function load() {
+  for (let n = 0; n < 3; n++) {
+    const res = await fetch('/produk.json', { signal: AbortSignal.timeout(5000) })
+    if (res.ok) return res.json()
+    if (![502, 503, 504].includes(res.status) || res.headers.has('Retry-After') || n === 2) {
+      throw new Error('Katalog belum tersedia')
+    }
+    await new Promise(done => setTimeout(done, 500 * 2 ** n))
+  }
+}
+:Batalkan pencarian lama|search.js
+Untuk endpoint /api/search?q=... yang mengembalikan array, berikan satu controller per permintaan. Pembatalan karena pengguna mengetik lagi tidak perlu memunculkan pesan gagal.
+Respons pertama bisa tiba terakhir dan menampilkan hasil kedaluwarsa.
+input.oninput = async () => {
+  const res = await fetch('/api/search?q=' + input.value)
+  box.textContent = String((await res.json()).length)
+}
+~
+Gunakan URLSearchParams untuk encoding. Periksa identitas request sebelum mengubah tampilan. Panggil bindSearch dengan elemen input dan elemen status.
+function bindSearch(input, box) {
+  let active
+  input.oninput = async () => {
+    active?.abort()
+    const current = active = new AbortController()
+    const query = new URLSearchParams({ q: input.value })
+    box.textContent = 'Mencari…'
+    try {
+      const res = await fetch('/api/search?' + query, { signal: current.signal })
+      if (!res.ok) throw new Error()
+      const rows = await res.json()
+      if (!Array.isArray(rows)) throw new Error()
+      if (current === active) box.textContent = rows.length + ' hasil'
+    } catch {
+      if (current === active) box.textContent = 'Pencarian gagal. Coba lagi.'
+    }
+  }
+}

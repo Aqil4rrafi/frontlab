@@ -1,0 +1,401 @@
+#Fondasi|stack-2
+@Design System|Tentukan font, palet warna, dan skala ukuran di globals.css agar setiap komponen punya tampilan yang konsisten.|Ubah warna dan jarak dua tombol hanya dengan mengedit :root. Periksa kedua tombol saat teks diperbesar 200%.
+:Apa itu design system?|globals.css
+Design system adalah kumpulan aturan dan komponen yang dipakai bersama. Saat melakukan slicing, kamu menerjemahkan desain menjadi HTML dan CSS. Mulailah dengan mencari pola yang berulang di desain, seperti warna tombol, ukuran judul, dan jarak antarkartu.
+Dua tombol ini terlihat hampir sama. Saat warna merek berubah, kamu harus memburu setiap nilai di banyak file.
+.primary { background: #6d28d9; padding: 12px; }
+.checkout { background: #7029da; padding: 13px; }
+~
+Simpan keputusan desain sebagai variabel CSS atau design token. Nama berdasarkan fungsi membuat komponen tetap relevan saat palet berubah.
+:root {
+  --brand: #6d28d9;
+  --space-3: .75rem;
+}
+.primary, .checkout {
+  background: var(--brand);
+  color: white;
+  padding: var(--space-3);
+}
+:Menyiapkan globals.css|DefaultLayout.astro
+Buat proyek dengan npm create astro@latest, pilih template minimal, masuk ke foldernya, lalu jalankan npm run dev. Buat src/styles/globals.css dan src/layouts/DefaultLayout.astro. Impor stylesheet di layout yang dipakai semua halaman.
+Browser tidak bisa memuat stylesheet dari path relatif ini di setiap URL bertingkat. File di src perlu diproses oleh Astro.
+<link rel="stylesheet" href="src/styles/globals.css" />
+~
+Impor dari frontmatter agar Astro mengemas CSS. Tambahkan aturan global secara bertahap mengikuti bagian berikutnya.
+---
+import '../styles/globals.css'
+---
+<!doctype html>
+<html lang="id">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Katalog</title>
+  </head>
+  <body><slot /></body>
+</html>
+:Tipografi|globals.css
+Bedakan teks isi, label, dan judul. Gunakan rem agar ukuran mengikuti preferensi pengguna. Nilai line-height tanpa satuan ikut menyesuaikan ukuran huruf.
+Font yang belum dimuat bisa jatuh ke font bawaan yang tak terduga. Tinggi baris ini juga terlalu rapat.
+body { font: 13px/13px Geist; }
+h1 { font-size: 52px; }
+~
+Pasang paket dengan npm i @fontsource-variable/geist. Letakkan impor di awal file. Judul tumbuh mengikuti viewport di antara dua batas.
+@import "@fontsource-variable/geist";
+
+:root {
+  --font-body: "Geist Variable", system-ui, sans-serif;
+  --text-body: 1rem;
+  --text-title: clamp(2rem, 1.5rem + 2vw, 3rem);
+}
+body { font: var(--text-body)/1.6 var(--font-body); }
+h1 { font-size: var(--text-title); line-height: 1.15; }
+:Palet warna|globals.css
+Pisahkan nilai dasar dari perannya. Gunakan token untuk latar, teks utama, teks sekunder, dan aksi. Uji kontras teks biasa minimal 4,5 banding 1 terhadap latar.
+Abu-abu muda di atas putih sulit dibaca. Mengubah tema akan memaksa kita mengedit setiap elemen.
+p { color: #ccc; background: #fff; }
+~
+Ganti peran warna pada satu tempat. Tombol memakai warna merek dari bagian pertama, sedangkan isi halaman mengikuti tema sistem.
+:root { --surface: #fff; --ink: #18181b; --muted: #52525b; }
+@media (prefers-color-scheme: dark) {
+  :root { --surface: #18181b; --ink: #fafafa; --muted: #d4d4d8; }
+}
+body { background: var(--surface); color: var(--ink); }
+small { color: var(--muted); }
+:Skala ukuran & spacing|globals.css
+Mulai dari kelipatan 4 piksel pada ukuran dasar 16 piksel. Padding memberi ruang di dalam komponen, gap mengatur jarak antaranak, dan margin memisahkan komponen dari tetangga.
+Margin di setiap anak menyisakan ruang ekstra setelah elemen terakhir.
+.card { padding: 17px; }
+.card > * { margin-bottom: 9px; }
+~
+Satu induk mengatur ritme semua anak. Reset margin bawaan hanya di lingkup yang membutuhkan.
+:root {
+  --space-1: .25rem;
+  --space-2: .5rem;
+  --space-4: 1rem;
+  --radius: .75rem;
+}
+* { box-sizing: border-box; }
+.card {
+  display: grid;
+  gap: var(--space-2);
+  padding: var(--space-4);
+  border-radius: var(--radius);
+}
+.card > * { margin: 0; }
+@Tailwind CSS|Susun antarmuka dengan utility Tailwind v4, hubungkan token global, lalu kenali perbedaan class di Astro dan className di React.|Buat kartu yang bertumpuk di ponsel dan berjajar mulai breakpoint md. Uji dengan keyboard.
+:Instalasi dan token|globals.css
+Di proyek Astro jalankan npx astro add tailwind. Periksa CSS yang dibuat, gunakan satu file global yang diimpor layout. Direktif @theme membentuk utility dari nama token.
+Variabel biasa ini bisa digunakan lewat var(), tetapi tidak otomatis membuat kelas bg-brand.
+:root { --brand: #6d28d9; }
+~
+Tempatkan impor sebelum aturan CSS. Namespace color menghasilkan bg-brand dan text-brand. Namespace font menghasilkan font-body.
+@import "tailwindcss";
+@theme {
+  --color-brand: #6d28d9;
+  --font-body: system-ui, sans-serif;
+  --spacing: .25rem;
+}
+:class dan className|Button.astro
+Di template .astro gunakan class atau class:list untuk kondisi. Dalam komponen React JSX gunakan className. Tailwind memindai string kelas utuh saat build.
+Menggabungkan potongan nama secara dinamis dapat membuat utility hilang dari CSS produksi.
+<button className={`bg-${color}-700`}>Beli</button>
+~
+Letakkan pilihan kelas lengkap di peta. focus-visible menandai fokus keyboard dan disabled memberi umpan balik visual.
+---
+const { primary = true } = Astro.props
+const tones = { main: 'bg-brand text-white', soft: 'bg-zinc-100 text-black' }
+---
+<button class:list={[
+  'rounded-lg px-4 py-2 font-medium hover:opacity-90',
+  'focus-visible:outline-2 disabled:opacity-50',
+  primary ? tones.main : tones.soft
+]}>Beli</button>
+:Utility sehari-hari|Katalog.astro
+mx-auto memusatkan wadah yang lebarnya dibatasi. px dan py memberi padding horizontal dan vertikal. items-center menyelaraskan sumbu silang, justify-between membagi ruang sisa di sumbu utama.
+Tanpa flex atau grid, gap dan items-center tidak bekerja pada blok biasa. Lebar tetap memicu scroll horizontal.
+<div class:list={["w-[980px] gap-4 items-center"]}>Katalog</div>
+~
+Baca kelas dari luar ke dalam. Wadah mengatur batas, header mengatur baris, grid mengatur kolom. Kelas tanpa prefiks berlaku sejak layar terkecil.
+<main class:list={["mx-auto max-w-5xl px-4 py-8"]}>
+  <header class:list={["flex items-center justify-between gap-4"]}>
+    <h1 class:list={["text-2xl font-bold"]}>Katalog</h1>
+    <a class:list={["text-brand underline"]} href="/">Beranda</a>
+  </header>
+  <ul class:list={["mt-6 grid grid-cols-1 gap-4 md:grid-cols-2"]}>
+    <li class:list={["rounded-xl border p-4 shadow-sm"]}>Buku</li>
+    <li class:list={["rounded-xl border p-4 shadow-sm"]}>Pensil</li>
+  </ul>
+</main>
+@DefaultLayout|Satukan struktur HTML, metadata, dan navigasi agar setiap halaman cukup mengurus isinya sendiri.|Buat halaman Tentang dan Katalog. Ubah navigasi sekali dan pastikan kedua halaman ikut berubah.
+:Tanpa layout|index.astro
+Astro bisa merender halaman tanpa layout. Ini berguna untuk halaman yang benar-benar mandiri. Saat situs berkembang, menyalin kepala dokumen membuat judul, bahasa, dan CSS mudah berbeda.
+Halaman ini menampilkan isi, tetapi tidak memiliki judul khusus, bahasa dokumen, atau navigasi bersama.
+<h1>Katalog</h1>
+~
+Layout adalah komponen biasa. Kirim metadata melalui props dan tempatkan isi halaman di antara tag pembuka dan penutup.
+---
+import DefaultLayout from '../layouts/DefaultLayout.astro'
+---
+<DefaultLayout title="Katalog">
+  <h1>Katalog</h1>
+</DefaultLayout>
+:Props dan slot|DefaultLayout.astro
+Frontmatter berjalan saat render. Astro.props menerima atribut dari pemanggil. Slot menentukan di mana konten anak tampil. Layout juga tempat yang tepat untuk impor CSS global.
+Tanpa slot, HTML yang dikirim halaman tidak muncul.
+<main></main>
+~
+Gunakan satu main untuk isi primer. Slot bernama memungkinkan halaman menambahkan aksi tanpa menyalin header.
+---
+import '../styles/globals.css'
+interface Props { title: string }
+const { title } = Astro.props
+---
+<!doctype html>
+<html lang="id">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>{title} · Toko</title>
+  </head>
+  <body>
+    <header><a href="/">Toko</a><slot name="aksi" /></header>
+    <main><slot /></main>
+  </body>
+</html>
+:Memanggil section di index.astro|index.astro
+Buat Hero.astro dan Katalog.astro di src/sections. Hero menampilkan pengantar. Katalog menerima array items, lalu memanggil BookCard untuk setiap buku. Buka folder demo di repo Frontlab untuk mencoba semua file ini bersama.
+Mengimpor section saja belum menampilkan apa pun. Komponen perlu dipanggil di template.
+---
+import Hero from '../sections/Hero.astro'
+---
+<main></main>
+~
+index.astro menyusun halaman. DefaultLayout menyediakan slot, sedangkan tiap section mengatur layout internalnya sendiri. Coba tukar urutan dua tag di bawah.
+---
+import DefaultLayout from '../layouts/DefaultLayout.astro'
+import Hero from '../sections/Hero.astro'
+import Katalog from '../sections/Katalog.astro'
+import { books } from '../data/books'
+---
+
+<DefaultLayout title="Rak Buku">
+  <Hero />
+  <Katalog items={books} />
+</DefaultLayout>
+#Slicing|layout-dashboard
+@Flexbox vs Grid|Pilih tata letak berdasarkan hubungan antaritem. Gunakan Flexbox untuk alur satu dimensi dan Grid ketika baris serta kolom perlu sejajar.|Buat lima kartu dalam tiga kolom. Bandingkan lebar dua kartu terakhir saat memakai flex-grow dan Grid.
+:Flexbox untuk alur|index.astro
+Mulai dari logo dan tautan. Bungkus keduanya dengan nav. Flex menentukan alur horizontal, items-center menyelaraskan tinggi, dan justify-between membagi sisa ruang di tengah. Semua kelas bisa langsung ditulis di elemen tanpa mendefinisikan array di frontmatter.
+Margin tetap hanya sesuai di satu ukuran layar dan pecah saat teks berubah.
+<nav><b>Toko</b><a class:list={["ml-[420px]"]} href="/">Beranda</a></nav>
+~
+Baris pertama mengatur layout, baris kedua mengatur jarak. flex-wrap mengizinkan tautan turun bila wadah terlalu sempit.
+<nav class:list={[
+  "flex flex-wrap items-center justify-between",
+  "gap-4 px-6 py-4",
+]}>
+  <b>Toko</b>
+  <a href="/" class:list={["text-violet-700 hover:underline"]}>
+    Beranda
+  </a>
+</nav>
+:Grid untuk kolom|index.astro
+Saat tepi kartu harus segaris dari baris pertama hingga terakhir, tentukan kolom pada induk. Di dalam setiap kartu kamu tetap bisa memakai Flexbox.
+Tiga lebar sepertiga ditambah dua gap melebihi lebar induk jika anak tidak boleh menyusut.
+<ul class:list={["flex gap-4"]}>
+  {["Buku", "Pena", "Tas"].map(name => (
+    <li class:list={["w-1/3 shrink-0"]}>{name}</li>
+  ))}
+</ul>
+~
+Grid membagi sisa ruang setelah memperhitungkan gap. Mulai dari satu kolom dan tambah ketika ada ruang. Di kartu, mt-auto mendorong harga ke bawah.
+<ul class:list={[
+  "grid gap-4",
+  "grid-cols-1 sm:grid-cols-2 lg:grid-cols-3",
+]}>
+  {["Buku", "Pena", "Tas"].map(name => (
+    <li class:list={[
+      "flex min-h-32 flex-col",
+      "rounded-xl border p-4",
+    ]}>
+      <h2>{name}</h2>
+      <p class:list={["mt-auto"]}>Rp20.000</p>
+    </li>
+  ))}
+</ul>
+@Struktur HTML|Bangun markup dari elemen terdalam hingga wadah terluar. Setiap pembungkus perlu punya fungsi yang bisa dijelaskan.|Gambar kotak di sekeliling harga dan tombol, lalu kartu dan daftar. Hapus satu pembungkus dan periksa apakah tata letak berubah.
+:Dari isi ke wadah|Product.astro
+Mulai dari teks, gambar dan aksi. Pilih tag berdasarkan perilaku. Tautan membuka URL, tombol menjalankan aksi. Kelompokkan elemen yang berbagi aturan posisi.
+Div bertumpuk ini tidak menjelaskan isi. Div dengan onclick juga tidak dapat diaktifkan lewat keyboard secara bawaan.
+<div><div><div>Buku</div></div></div>
+<div onclick="location.href='/buku'">Lihat</div>
+~
+Judul dan harga membentuk satu unit. Footer mengatur baris aksi, article menandai konten yang bisa berdiri sendiri.
+<article class:list={["grid gap-3 rounded-xl border p-4"]}>
+  <h2>Buku</h2>
+  <footer class:list={["flex items-center justify-between"]}>
+    <span>Rp45.000</span>
+    <a href="/buku">Lihat buku</a>
+  </footer>
+</article>
+:Dari kartu ke halaman|index.astro
+Lanjutkan ke daftar, bagian halaman, lalu layout. Induk menentukan posisi antarkartu. Anak mengatur ruang internal.
+Kartu dengan margin luar dan lebar mutlak akan sulit dipindah ke sidebar.
+<article class:list={["ml-10 w-[420px]"]}>Buku</article>
+~
+Pilih ul untuk kumpulan setara. Beri heading yang mengikuti hierarki halaman.
+<section aria-labelledby="baru">
+  <h2 id="baru">Produk baru</h2>
+  <ul class:list={["grid gap-4 sm:grid-cols-2"]}>
+    <li><article class:list={["p-4"]}><h3>Buku</h3></article></li>
+    <li><article class:list={["p-4"]}><h3>Pena</h3></article></li>
+  </ul>
+</section>
+@Komponen Reusable|Pakai atomic design untuk mengenali pola yang layak dipisah dan menentukan batas tanggung jawab komponen.|Buat dua kartu yang memakai tombol sama. Tambahkan varian sekunder tanpa menyalin struktur tombol.
+:Atomic design|Button.astro
+Atom bisa berupa tombol. Gabungkan input dan tombol menjadi molekul pencarian. Gabungkan pencarian dan navigasi menjadi organisme header. Template mengatur posisi, halaman mengisinya dengan data nyata.
+Nama dan aksi terlalu spesifik untuk tombol yang juga ingin dipakai dalam form lain.
+<button type="submit">Beli buku merah</button>
+~
+Pisahkan tampilan dan isi lewat slot. Tetapkan type agar tombol biasa di dalam form tidak mengirim data tanpa sengaja.
+---
+interface Props { type?: 'button' | 'submit'; disabled?: boolean }
+const { type = 'button', disabled = false } = Astro.props
+---
+<button {type} {disabled} class:list={[
+  "rounded-lg px-4 py-2",
+  "bg-brand text-white",
+  disabled && "cursor-not-allowed opacity-50",
+]}>
+  <slot />
+</button>
+:Komposisi komponen|Search.astro
+Ekstrak komponen saat pola yang sama muncul berulang atau satu bagian punya perilaku mandiri. Hindari menambah props untuk setiap kemungkinan halaman.
+Tombol yang sama dipelihara terpisah dan kolom pencarian kehilangan label saat pengguna mengetik.
+<input placeholder="Cari" /><button>Cari</button>
+~
+Form tetap bertanggung jawab atas URL dan nama parameter. Tombol hanya menangani presentasi dan jenis aksi.
+---
+import Button from './Button.astro'
+---
+<form action="/cari" class:list={["flex gap-2"]}>
+  <label>Cari produk <input name="q" required /></label>
+  <Button type="submit">Cari</Button>
+</form>
+@Data & Mapping|Pisahkan sumber data, transformasi, dan markup agar daftar bertambah tanpa menyalin komponen.|Tambah produk ketiga lalu kosongkan array. Periksa apakah judul, harga, dan kondisi kosong mengikuti perubahan.
+:Pisahkan data|products.ts
+Letakkan data lokal di src/data/products.ts. Simpan harga sebagai angka untuk perhitungan dan gunakan slug unik yang stabil sebagai bagian URL.
+String ini mencampur tampilan dan nilai sehingga sulit difilter atau diurutkan.
+export const products = ['Buku — Rp45.000', 'Pena — Rp9.000']
+~
+Kontrak tipe membantu editor menangkap kesalahan pada data lokal. Respons API masih perlu diperiksa saat runtime.
+type Product = { slug: string; name: string; price: number }
+export const products: Product[] = [
+  { slug: 'buku', name: 'Buku', price: 45000 },
+  { slug: 'pena', name: 'Pena', price: 9000 }
+]
+:Render dengan map|index.astro
+Siapkan formatter sekali di frontmatter. Gunakan map untuk menghasilkan satu elemen per entri. Di React JSX berikan key stabil seperti product.slug. Template Astro statis tidak membutuhkan key React.
+Kurung kurawal pada callback membuka blok fungsi. Tanpa return, setiap hasilnya undefined.
+{products.map(p => { <li>{p.name}</li> })}
+~
+Kurung biasa mengembalikan markup secara implisit. Saat daftar kosong, beri pengguna penjelasan.
+---
+import { products } from '../data/products'
+const rupiah = new Intl.NumberFormat('id-ID', {
+  style: 'currency', currency: 'IDR', maximumFractionDigits: 0
+})
+---
+{products.length ? (
+  <ul class:list={["grid gap-4", "sm:grid-cols-2"]}>{products.map(p => (
+    <li><a href={`/produk/${p.slug}/`}>{p.name}</a> · {rupiah.format(p.price)}</li>
+  ))}</ul>
+) : <p>Belum ada produk.</p>}
+@Fluid Design|Buat layout yang tetap terbaca di antara breakpoint, termasuk ketika teks panjang atau pengguna memperbesar halaman.|Uji pada 320, 768 dan 1440 piksel. Tambahkan nama produk sangat panjang tanpa spasi dan periksa scroll horizontal.
+:Wadah fleksibel|index.astro
+Mulai dengan satu kolom. Batasi lebar maksimum untuk layar lebar, sisakan gutter di tepi, dan tentukan breakpoint saat isi mulai sempit.
+Lebar tetap memaksa halaman melebar di ponsel. Tinggi tetap bisa memotong teks.
+<main class:list={["h-40 w-[1120px] overflow-hidden"]}>Katalog</main>
+~
+mx-auto memusatkan wadah. clamp menentukan batas bawah, ukuran yang mengikuti viewport, dan batas atas judul.
+<main class:list={[
+  "mx-auto w-full max-w-5xl",
+  "px-4 sm:px-8",
+]}>
+  <h1 class:list={[
+    "text-[clamp(2rem,1.25rem+3vw,4rem)]",
+    "font-bold leading-tight",
+  ]}>Katalog buku</h1>
+  <p class:list={["max-w-prose wrap-anywhere"]}>Temukan bacaanmu.</p>
+</main>
+:Responsif per komponen|index.astro
+Kartu yang sama dapat muncul dalam sidebar sempit dan konten utama lebar. Gunakan container query bila ruang di dalam komponen lebih penting daripada lebar layar.
+Laptop yang lebar tetap bisa memiliki sidebar 240 piksel. md memaksakan dua kolom di sana karena mengukur viewport.
+<article class:list={["grid md:grid-cols-2"]}><h2>Buku</h2><p>Rp45.000</p></article>
+~
+Pasang @container pada pembungkus. Awalan @md merespons lebar pembungkus tersebut.
+<div class:list={["@container"]}>
+  <article class:list={[
+    "grid gap-3 rounded-xl border p-4",
+    "@md:grid-cols-[1fr_auto] @md:items-center",
+  ]}>
+    <h2>Buku</h2>
+    <p>Rp45.000</p>
+  </article>
+</div>
+@Gambar & WebP|Gunakan WebP untuk foto, pertahankan proporsi, dan pilih cara memuat gambar berdasarkan posisinya di halaman.|Bandingkan ukuran berkas asli dan WebP di Network. Pastikan ruang gambar sudah tersedia sebelum unduhan selesai.
+:Optimasi gambar|Product.astro
+Simpan foto sumber di src/assets. Gunakan komponen Image untuk menghasilkan ukuran yang sesuai. Dalam proyek ini gunakan CSS untuk bentuk sederhana dan WebP untuk gambar raster, tanpa SVG.
+Foto besar dimuat penuh meski tampil kecil. Pembaca layar juga kehilangan deskripsi.
+<img src="/foto-6000px.jpg">
+~
+Impor lokal memberi Astro informasi dimensi. Gunakan lazy untuk foto di bawah lipatan layar. Untuk foto utama di awal halaman gunakan loading eager.
+---
+import { Image } from 'astro:assets'
+import cover from '../assets/buku.jpg'
+---
+<Image class:list={["w-full rounded-lg object-cover"]} src={cover} format="webp" widths={[320, 640, 960]}
+  sizes="(min-width: 48rem) 320px, 90vw"
+  alt="Sampul buku biru dengan ilustrasi bulan" loading="lazy" />
+:Proporsi dan aksesibilitas|index.astro
+Untuk gambar dekoratif berikan alt kosong. Untuk gambar informatif, tulis padanannya. Letakkan buku.webp di public untuk cuplikan ini.
+Memaksa dua dimensi tanpa object-fit bisa membuat produk tampak gepeng.
+<img src="/buku.webp" alt="Buku" class:list={["w-full h-48"]} />
+~
+Gunakan object-contain untuk menjaga seluruh sampul terlihat. Untuk foto latar, object-cover memenuhi kotak dengan memotong tepi.
+<figure class:list={["rounded-xl border p-4"]}>
+  <img src="/buku.webp" alt="Sampul buku biru"
+    class:list={[
+      "aspect-[4/3] w-full object-contain",
+      "rounded-lg bg-zinc-100",
+    ]}
+  />
+  <figcaption class:list={["mt-3 text-sm"]}>Buku biru</figcaption>
+</figure>
+@Animasi CSS|Beri umpan balik pada interaksi dengan transition dan kendalikan urutan gerak menggunakan keyframes.|Aktifkan reduced motion pada perangkat. Pastikan fokus dan status tombol tetap jelas tanpa animasi.
+:Transition dan fokus|index.astro
+Gunakan transition untuk perpindahan dua keadaan. Letakkan durasi pada keadaan dasar agar efek masuk dan keluar konsisten.
+Perubahan lebar mendorong tetangga. transition-all membuat properti lain ikut bergerak.
+<a href="/" class:list={["inline-block w-32 transition-all hover:w-48"]}>Beranda</a>
+~
+Transform menggeser tampilan tanpa mengubah aliran layout. Sertakan fokus untuk navigasi keyboard. motion-safe membatasi animasi sesuai preferensi pengguna.
+<a href="/" class:list={[
+  "inline-flex rounded-lg bg-violet-700 px-4 py-2 text-white",
+  "motion-safe:transition-transform motion-safe:duration-150",
+  "motion-safe:hover:-translate-y-1",
+  "focus-visible:outline-2 focus-visible:outline-offset-4",
+]}>Beranda</a>
+:Keyframes dan preferensi|index.astro
+Tailwind sudah menyediakan keyframes seperti animate-spin dan animate-pulse. Pakai untuk status sementara dan sertakan teks yang bisa dibaca tanpa gerakan.
+Ikon berputar tanpa keterangan tidak memberitahu pengguna apa yang sedang terjadi.
+<div class:list={["size-5 animate-spin border-2 border-t-transparent"]}></div>
+~
+motion-safe menjalankan animasi hanya jika pengguna mengizinkan gerak. Ketika data tiba, ganti seluruh isi status dengan hasil.
+<p role="status" class:list={["flex items-center gap-2"]}>
+  <span aria-hidden="true" class:list={[
+    "size-5 rounded-full border-2 border-violet-600 border-t-transparent",
+    "motion-safe:animate-spin",
+  ]}></span>
+  Memuat buku…
+</p>

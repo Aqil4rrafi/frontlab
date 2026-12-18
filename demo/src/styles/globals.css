@@ -1,0 +1,7 @@
+@import "tailwindcss" source("../");
+@import "@fontsource-variable/geist";
+@theme {
+  --font-sans: "Geist Variable", system-ui, sans-serif;
+  --color-brand: #5835bf;
+  --color-paper: #faf9f6;
+}

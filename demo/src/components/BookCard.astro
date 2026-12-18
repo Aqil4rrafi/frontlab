@@ -1,0 +1,17 @@
+---
+import { rupiah, type Book } from '../data/books'
+interface Props { book: Book }
+const { book } = Astro.props
+---
+<a href={import.meta.env.BASE_URL + 'produk/' + book.slug + '/'}
+  class:list={[
+    'block rounded-xl p-6',
+    'motion-safe:transition-transform motion-safe:hover:-translate-y-1',
+    book.color,
+  ]}>
+  <div aria-hidden="true" class:list={['mb-12 font-mono text-3xl font-bold']}>
+    &lt;{book.slug} /&gt;
+  </div>
+  <h3 class:list={['text-2xl font-semibold tracking-tight']}>{book.title}</h3>
+  <p class:list={['mt-1']}>{rupiah.format(book.price)}</p>
+</a>
