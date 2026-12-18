@@ -1,6 +1,7 @@
 ---
+import Price from '../../components/Price.astro'
 import DefaultLayout from '../../layouts/DefaultLayout.astro'
-import { books, rupiah } from '../../data/books'
+import { books } from '../../data/books'
 export function getStaticPaths() {
   return books.map(book => ({
     params: { slug: book.slug },
@@ -13,7 +14,7 @@ const { book } = Astro.props
   <article class:list={['my-10 rounded-2xl p-8 md:p-16', book.color]}>
     <h1 class:list={['text-5xl font-semibold tracking-tight']}>{book.title}</h1>
     <p class:list={['my-5 text-lg']}>{book.topic}</p>
-    <strong>{rupiah.format(book.price)}</strong>
+    <strong><Price value={book.price} /></strong>
   </article>
   <a href={import.meta.env.BASE_URL + '#koleksi'} class:list={['text-brand underline']}>
     Kembali ke koleksi

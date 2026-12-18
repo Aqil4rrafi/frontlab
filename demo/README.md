@@ -12,3 +12,15 @@ Jalankan `npm run demo` dari root repo lalu buka http://localhost:4322/. Jika mu
 6. Untuk simulasi fetch, buka materi [Loading & Empty State](https://aqil4rrafi.github.io/frontlab/loading-empty-state/). Coba mode kosong dan gagal.
 
 Gunakan `git diff -- demo` dari root repo untuk meninjau perubahan setelah presentasi.
+
+## Atomic design
+
+Telusuri dari bagian terkecil. Ubah ketebalan teks di Price, lalu buka koleksi dan detail untuk melihat efeknya di dua tempat.
+
+| Tingkat | File | Tanggung jawab |
+| --- | --- | --- |
+| Atom | components/Price.astro | Mengubah angka menjadi harga rupiah |
+| Molekul | components/BookCard.astro | Menyatukan judul, harga dan tautan |
+| Organisme | sections/Katalog.astro | Mengulang kartu dan menangani koleksi kosong |
+| Template | layouts/DefaultLayout.astro | Menyediakan kerangka dokumen dan slot |
+| Halaman | pages/index.astro | Mengirim data dan menyusun section |

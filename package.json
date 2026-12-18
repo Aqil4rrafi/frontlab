@@ -14,11 +14,14 @@
   "author": "",
   "license": "ISC",
   "dependencies": {
+    "@astrojs/compiler": "^4.0.0",
     "@fontsource-variable/geist": "^5.3.1",
     "@fontsource-variable/geist-mono": "^5.3.1",
     "@tabler/icons-webfont": "^3.60.0",
+    "@tailwindcss/browser": "^4.3.5",
     "@tailwindcss/vite": "^4.3.5",
     "astro": "^6.4.8",
+    "sucrase": "^3.35.1",
     "tailwindcss": "^4.3.5"
   },
   "type": "module"

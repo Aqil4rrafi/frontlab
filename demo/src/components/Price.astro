@@ -1,0 +1,6 @@
+---
+import { rupiah } from '../data/books'
+interface Props { value: number }
+const { value } = Astro.props
+---
+<span class:list={['font-semibold']}>{rupiah.format(value)}</span>

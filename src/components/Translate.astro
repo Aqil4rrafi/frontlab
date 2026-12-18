@@ -1,0 +1,40 @@
+<div class="movement">
+  <strong>Coba arah translate</strong>
+  <p>Di layar, X bertambah ke kanan dan Y bertambah ke bawah. Tanda minus membalik arah. Pilih class untuk menggeser kotak dari pusat tanpa mengubah posisi elemen lain.</p>
+  <div class="plane" aria-hidden="true">
+    <span>−Y</span><span>+X</span><span>+Y</span><span>−X</span>
+    <div class="origin"></div><div class="marker"></div>
+  </div>
+  <div class="options">
+    {['-translate-x-12','translate-x-12','-translate-y-12','translate-y-12','-translate-y-1','Posisi awal'].map((name,i)=>
+      <button aria-pressed={i===2?'true':'false'}>{name}</button>)}
+  </div>
+  <output aria-live="polite">Naik 48px. Nilai Y berubah dari 0 menjadi −48px.</output>
+</div>
+<script>
+  const panel=document.querySelector('.movement')!
+  const choices=panel.querySelectorAll('button')
+  const marker=panel.querySelector<HTMLElement>('.marker')!
+  const moves = [[-48,0,'Kiri'],[48,0,'Kanan'],[0,-48,'Naik'],[0,48,'Turun'],[0,-4,'Naik'],[0,0,'Posisi awal']] as const
+  choices.forEach((btn,i)=>btn.onclick=()=>{
+    choices.forEach(el=>el.setAttribute('aria-pressed',String(el===btn)))
+    const [x,y,label]=moves[i]
+    marker.style.transform='translate('+x+'px,'+y+'px)'
+    panel.querySelector('output')!.textContent= x||y ? label+' '+Math.abs(x||y)+'px. Nilai '+(x?'X':'Y')+' berubah dari 0 menjadi '+(x||y)+'px.' : 'Posisi awal. X dan Y sama dengan nol.'
+  })
+</script>
+<style>
+.movement{padding:20px;border:1px solid var(--line);border-radius:12px}
+.movement p{margin:6px 0 15px}
+.plane{height:200px;display:grid;place-items:center;position:relative;background:linear-gradient(var(--line),var(--line)) center/100% 1px no-repeat,linear-gradient(var(--line),var(--line)) center/1px 100% no-repeat,radial-gradient(var(--line) 1px,transparent 1px) center/16px 16px,var(--soft);border-radius:8px}
+.plane>*{position:absolute}
+.plane span{font: .86rem var(--mono);background:var(--soft);padding:2px}
+.plane span:nth-child(1){top:4px}.plane span:nth-child(2){right:6px}.plane span:nth-child(3){bottom:4px}.plane span:nth-child(4){left:6px}
+.marker,.origin{width:32px;height:32px;border-radius:7px}
+.origin{border:2px dashed var(--muted)}.marker{background:var(--accent);transform:translateY(-48px)}
+@media(prefers-reduced-motion:no-preference){.marker{transition:transform .22s ease-out}}
+.options{display:flex;gap:6px;flex-wrap:wrap;margin:16px 0}
+.options button{border:1px solid var(--line);font:.85rem var(--mono)}
+.options button[aria-pressed=true]{background:var(--tint);color:var(--accent);border-color:var(--accent)}
+output{font-size:.94rem}
+</style>

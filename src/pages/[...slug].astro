@@ -1,5 +1,8 @@
 ---
 import {readFileSync} from 'node:fs'
+import Guide from '../components/Guide.astro'
+import Translate from '../components/Translate.astro'
+import {namesIn,explain} from '../classes'
 import {groups,lessons} from '../data'
 import {Code} from 'astro:components'
 import '@fontsource-variable/geist'
@@ -16,6 +19,9 @@ const dynamic = ['routing-di-astro','getstaticpaths'].includes(slug)
 const path = dynamic ? 'produk/[slug].astro' : 'index.astro'
 const preview = import.meta.env.BASE_URL+'contoh/'+slug+'/'+(dynamic?'buku/':'')
 const source = readFileSync('src/pages/contoh/'+slug+(dynamic?'/[slug]':'')+'.astro','utf8').trim()
+const demo = Object.values(import.meta.glob('/demo/src/**/*.{astro,ts}',{query:'?raw',import:'default',eager:true})).join('\n')
+const allCode = [demo,...lessons.flatMap(l=>l.sections.flatMap(s=>s.examples.map(e=>e.code))), ...Object.values(import.meta.glob('/src/pages/contoh/**/*.astro',{query:'?raw',import:'default',eager:true}))].join('\n')
+const glossary=[...new Set([...namesIn(allCode),'-translate-x-12','translate-x-12','-translate-y-12','translate-y-12','-translate-y-1','translate-y-1'])].sort().map(explain)
 const note = ({
  'ssr-query-params':'Versi satu file ini membaca query di browser. Untuk menjalankan SSR sungguhan, ikuti contoh dengan adapter di atas.',
  'defaultlayout':'Halaman ini menyatukan struktur layout dan konten. Setelah berhasil, pindahkan kerangka dokumen ke DefaultLayout.astro dan ganti bagian koleksi dengan slot.',
@@ -38,6 +44,7 @@ const ref=index===1?'https://tailwindcss.com/docs/installation/framework-guides/
 <a href={import.meta.env.BASE_URL} class="brand"><i class="ti ti-stack-2"></i>Frontlab <small>Astro</small></a>
 <button id="search"><i class="ti ti-search"></i>Cari materi... <kbd>⌘ K</kbd></button>
 <nav aria-label="Materi">
+<button id="dictionary"><i class="ti ti-vocabulary"></i>Kamus class</button>
 {groups.map(g=><details open>
 <summary><i class={'ti ti-'+g.icon}></i>{g.name}<i class="ti ti-chevron-down"></i></summary>
 {g.items.map(l=><a href={l.url} data-id={l.slug} aria-current={index===l.index?'page':undefined}><span>{String(l.index+1).padStart(2,'0')}</span>{l.title}<i class="ti ti-check" hidden></i></a>)}
@@ -68,6 +75,13 @@ const ref=index===1?'https://tailwindcss.com/docs/installation/framework-guides/
 </div>}
 {slug==='loading-empty-state' && <div class="demo"><b>Simulasi respons API</b><div><select aria-label="Pilih respons"><option>Berhasil</option><option>Kosong</option><option>Error 503</option><option>Timeout</option></select><button id="simulate">Muat katalog</button></div><p role="status">Pilih kondisi lalu muat katalog.</p></div>}
 {slug==='flexbox-vs-grid' && <div class="demo"><button id="toggleGrid">Coba Grid</button><div id="blocks">{['Buku','Pena','Kertas','Tas','Penggaris'].map(n=><b>{n}</b>)}</div></div>}
+{slug==='animasi-css' && <Translate />}
+{slug==='komponen-reusable' && <div class="sample atomic">
+  <p><strong>Atomic design di Rak Buku</strong></p>
+  <p>Price (atom) memformat harga di kartu dan detail buku. BookCard (molekul) menggabungkan judul, harga, dan tautan. Katalog (organisme) mengulang kartu. DefaultLayout menyediakan template, lalu index.astro menyatukan semuanya dengan data buku.</p>
+  <a href="https://github.com/Aqil4rrafi/frontlab/tree/main/demo/src" target="_blank" rel="noopener">Lihat struktur file di GitHub</a>
+  <Guide code={demo}/>
+</div>}
 {sections.map((s,i)=><section id={'bagian-'+i}>
 <h2><a href={'#bagian-'+i}>{s.h}</a></h2>
 <p>{s.body}</p>
@@ -79,6 +93,7 @@ const ref=index===1?'https://tailwindcss.com/docs/installation/framework-guides/
 {s.examples.map((e,j)=><div class="example" hidden={!!j}>
 <Code lang={s.file.split('.').pop()} code={e.code} themes={{light:'github-light',dark:'github-dark'}}/>
 <p>{e.why}</p>
+<Guide code={e.code}/>
 </div>)}
 </div>
 </section>)}
@@ -88,10 +103,25 @@ const ref=index===1?'https://tailwindcss.com/docs/installation/framework-guides/
 <details class="setup"><summary>Belum memasang Tailwind?</summary>
 <p>Jalankan <code>npx astro add tailwind</code> dari folder proyek. Contoh ini sudah memuat Tailwind lewat style global di bagian bawah file.</p></details>
 <div class="sample full">
+<div class="tools">
+<button id="edit" aria-pressed="false"><i class="ti ti-pencil"></i>Edit kode</button>
+<button id="reset" hidden>Reset</button>
+<span id="draft">Contoh asli</span>
+</div>
+<div class="panes">
+<div class="result">
 <div class="bar"><span>Pratinjau</span><a href={preview} target="_blank" rel="noopener">Buka halaman <i class="ti ti-external-link"></i></a></div>
 <iframe src={preview} loading="lazy" title={'Pratinjau '+title}></iframe>
+<iframe hidden sandbox="allow-scripts" title="Hasil edit" id="local-preview"></iframe>
+<div id="status" role="status" hidden></div>
+</div>
+<div class="source">
 <div class="bar"><span>{path}</span><button class="copy"><i class="ti ti-copy"></i>Salin satu halaman</button></div>
+<textarea hidden spellcheck="false" autocapitalize="off" autocomplete="off" aria-label="Editor kode Astro"></textarea>
 <div class="example"><Code lang="astro" code={source} themes={{light:'github-light',dark:'github-dark'}}/></div>
+</div></div>
+<div hidden class="hint">Draf hanya di browser ini. Pratinjau mendukung contoh Astro satu file dan data lokal. Import eksternal dan akses server memerlukan proyek lokal. Penjelasan class mengacu pada contoh asli.</div>
+<Guide code={source}/>
 </div>
 </section>
 <section id={'bagian-'+(sections.length+1)}><h2>Latihan</h2><p>{item.task}</p>
@@ -104,7 +134,13 @@ const ref=index===1?'https://tailwindcss.com/docs/installation/framework-guides/
 <hr/><a class="ref" href={ref} target="_blank" rel="noopener"><i class="ti ti-book"></i>Dokumentasi {index===1?'Tailwind':'Astro'} <i class="ti ti-external-link"></i></a>
 </div>
 </div>
-<dialog aria-label="Cari materi"><label><i class="ti ti-search"></i><input placeholder="Cari materi atau potongan kode..." type="search" aria-label="Cari materi"/><button id="close">Esc</button></label><div id="results"></div></dialog>
+<dialog id="glossary" aria-label="Kamus class">
+<label><i class="ti ti-search"></i><input type="search" aria-label="Cari class" placeholder="Cari class atau fungsi…" /><button id="closeDict">Esc</button></label>
+<div class="definitions">
+{glossary.map(({name,action,when})=><div class="entry"><code>{name}</code><div>{action}{when && <small>{when}</small>}</div></div>)}
+<div class="empty" hidden>Tidak ada class yang cocok.</div>
+</div></dialog>
+<dialog id="searchDialog" aria-label="Cari materi"><label><i class="ti ti-search"></i><input placeholder="Cari materi atau potongan kode..." type="search" aria-label="Cari materi"/><button id="close">Esc</button></label><div id="results"></div></dialog>
 <script type="application/json" id="index" set:html={JSON.stringify(search).replaceAll('<','\\u003c')}></script>
 <script src="../client.js"></script>
 </body>

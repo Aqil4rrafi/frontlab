@@ -1,0 +1,16 @@
+---
+import { namesIn, explain } from '../classes'
+const entries = namesIn(Astro.props.code).map(explain)
+---
+{entries.length>0 && <details class="guide-box">
+  <summary><i class="ti ti-vocabulary"></i>Arti class <span>{entries.length}</span><i class="ti ti-chevron-down"></i></summary>
+  {entries.length>6 && <input type="search" placeholder="Cari class atau fungsi…" aria-label="Saring arti class" />}
+  <div class="definitions">
+    {entries.map(({name,action,when})=><div class="entry">
+      <code>{name}</code>
+      <div>{action}{when && <small>{when}</small>}</div>
+    </div>)}
+    <div hidden class="empty">Tidak ada class yang cocok.</div>
+  </div>
+  <small>Konversi piksel memakai ukuran dasar 16px dan skala bawaan Tailwind v4.</small>
+</details>}

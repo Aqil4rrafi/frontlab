@@ -1,5 +1,6 @@
 ---
-import { rupiah, type Book } from '../data/books'
+import Price from './Price.astro'
+import { type Book } from '../data/books'
 interface Props { book: Book }
 const { book } = Astro.props
 ---
@@ -13,5 +14,5 @@ const { book } = Astro.props
     &lt;{book.slug} /&gt;
   </div>
   <h3 class:list={['text-2xl font-semibold tracking-tight']}>{book.title}</h3>
-  <p class:list={['mt-1']}>{rupiah.format(book.price)}</p>
+  <p class:list={['mt-1']}><Price value={book.price} /></p>
 </a>
