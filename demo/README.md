@@ -1,6 +1,6 @@
 # Demo Rak Buku
 
-Jalankan `npm run demo` dari root repo lalu buka http://localhost:4322/. Jika mulai di folder demo, jalankan `npm --prefix .. run demo`.
+Dari folder `demo`, jalankan `npm install` sekali lalu `npm run dev`. Buka http://localhost:4322/. Untuk membuat versi produksi, gunakan `npm run build`. Dari root repo, `npm run demo` juga tetap tersedia.
 
 ## Urutan live coding
 
